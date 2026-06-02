@@ -124,6 +124,15 @@ def summary():
 
     return jsonify({'data': result, 'base': 8.0})
 
+# ── 本日の打刻ログ削除 ──
+@app.route('/api/reset', methods=['POST'])
+def reset():
+    today = datetime.now().strftime('%Y-%m-%d')
+    con   = get_db()
+    con.execute('DELETE FROM time_logs WHERE date = ?', (today,))
+    con.commit()
+    con.close()
+    return jsonify({'ok': True, 'msg': '本日の打刻ログを削除しました'})
 if __name__ == '__main__':
     init_db()
     app.run(debug=True, port=3000)

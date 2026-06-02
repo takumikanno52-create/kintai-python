@@ -73,6 +73,16 @@ main{max-width:680px;margin:0 auto;padding:48px 24px}
 .kpi .value.neg{color:var(--accent)}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;padding:12px 24px;border-radius:6px;font-size:13px;font-weight:500;transition:transform .3s ease;pointer-events:none;z-index:100}
 #toast.show{transform:translateX(-50%) translateY(0)}
+.btn.reset {
+  border-color: var(--muted);
+  color: var(--muted);
+  font-size: 12px;
+  padding: 10px 0;
+}
+.btn.reset:hover:not(:disabled) {
+  background: var(--muted);
+  color: #fff;
+}
 .page{display:none}
 .page.active{display:block}
 @media(max-width:480px){.clock-block .time{font-size:40px}.btn-group{grid-template-columns:1fr}.summary{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}
@@ -115,6 +125,11 @@ main{max-width:680px;margin:0 auto;padding:48px 24px}
       <div class="value" id="otH">+0.00</div>
     </div>
   </div>
+  <div style="text-align:right; margin-bottom:12px">
+  <button class="btn reset" onclick="resetToday()" style="width:120px">
+    本日をリセット
+  </button>
+</div>
   <div class="log-section">
     <h2>本日の打刻ログ</h2>
     <div class="log-list" id="logList">
@@ -425,6 +440,13 @@ function showToast(msg) {
   setTimeout(()=>t.classList.remove('show'),2500);
 }
 
+async function resetToday() {
+  if (!confirm('本日の打刻ログをすべて削除しますか？')) return;
+  const res  = await fetch('/api/reset', { method: 'POST' });
+  const data = await res.json();
+  showToast(data.msg);
+  if (data.ok) setTimeout(() => initStamp(), 600);
+}
 // 初期化
 initStamp();
 </script>
