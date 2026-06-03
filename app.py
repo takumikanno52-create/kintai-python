@@ -133,6 +133,16 @@ def reset():
     con.commit()
     con.close()
     return jsonify({'ok': True, 'msg': '本日の打刻ログを削除しました'})
+# ── 打刻1件削除 ──
+@app.route('/api/delete_log', methods=['POST'])
+def delete_log():
+    data       = request.get_json()
+    stamped_at = data.get('stamped_at')
+    con        = get_db()
+    con.execute('DELETE FROM time_logs WHERE stamped_at = ?', (stamped_at,))
+    con.commit()
+    con.close()
+    return jsonify({'ok': True, 'msg': '削除しました'})
 if __name__ == '__main__':
     init_db()
     app.run(debug=True, port=3000)

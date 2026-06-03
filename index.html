@@ -79,6 +79,16 @@ main{max-width:680px;margin:0 auto;padding:48px 24px}
   font-size: 12px;
   padding: 10px 0;
 }
+.btn.reset {
+  border-color: var(--muted);
+  color: var(--muted);
+  font-size: 12px;
+  padding: 10px 0;
+}
+.btn.reset:hover:not(:disabled) {
+  background: var(--muted);
+  color: #fff;
+}
 .btn.reset:hover:not(:disabled) {
   background: var(--muted);
   color: #fff;
@@ -125,11 +135,8 @@ main{max-width:680px;margin:0 auto;padding:48px 24px}
       <div class="value" id="otH">+0.00</div>
     </div>
   </div>
-  <div style="text-align:right; margin-bottom:12px">
-  <button class="btn reset" onclick="resetToday()" style="width:120px">
-    本日をリセット
-  </button>
-</div>
+ <div style="text-align:right;margin-bottom:12px"><button onclick="resetToday()" style="width:140px;border:1.5px solid #888580;border-radius:6px;background:#fff;color:#888580;font-size:12px;padding:10px 0;cursor:pointer">本日をリセット</button></div>
+
   <div class="log-section">
     <h2>本日の打刻ログ</h2>
     <div class="log-list" id="logList">
@@ -247,7 +254,12 @@ function renderStatus(lt) {
 
 // ── 打刻ログ描画 ──
 function renderLogs(logs) {
-  const typeLabel = {start:'▶ 勤務開始',break_start:'⏸ 休憩開始',break_end:'▶ 休憩終了',end:'■ 勤務終了'};
+  const typeLabel = {
+    start:'▶ 勤務開始',
+    break_start:'⏸ 休憩開始',
+    break_end:'▶ 休憩終了',
+    end:'■ 勤務終了'
+  };
   const el = document.getElementById('logList');
   if (!logs.length) {
     el.innerHTML = `<div class="log-item"><span class="log-type" style="color:var(--muted)">打刻なし</span></div>`;
@@ -256,7 +268,13 @@ function renderLogs(logs) {
   el.innerHTML = logs.map(l => `
     <div class="log-item">
       <span class="log-type">${typeLabel[l.type]}</span>
-      <span class="log-time">${l.stamped_at.slice(11,19)}</span>
+      <span style="display:flex;align-items:center;gap:12px">
+        <span class="log-time">${l.stamped_at.slice(11,19)}</span>
+        <button onclick="deleteLog('${l.stamped_at}')"
+          style="border:1px solid var(--danger);border-radius:4px;background:#fff;color:var(--danger);font-size:11px;padding:3px 8px;cursor:pointer">
+          削除
+        </button>
+      </span>
     </div>`).join('');
 }
 
@@ -275,6 +293,13 @@ function calcHours(logs) {
 }
 
 // ── 打刻ページ初期化 ──
+async function resetToday() {
+  if (!confirm('本日の打刻ログをすべて削除しますか？')) return;
+  const res  = await fetch('/api/reset', { method: 'POST' });
+  const data = await res.json();
+  showToast(data.msg);
+  if (data.ok) setTimeout(() => initStamp(), 600);
+}
 async function initStamp() {
   const res  = await fetch(`/api/logs/${today()}`);
   const logs = await res.json();
@@ -443,6 +468,17 @@ function showToast(msg) {
 async function resetToday() {
   if (!confirm('本日の打刻ログをすべて削除しますか？')) return;
   const res  = await fetch('/api/reset', { method: 'POST' });
+  const data = await res.json();
+  showToast(data.msg);
+  if (data.ok) setTimeout(() => initStamp(), 600);
+}
+async function deleteLog(stamped_at) {
+  if (!confirm('この打刻を削除しますか？')) return;
+  const res  = await fetch('/api/delete_log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stamped_at })
+  });
   const data = await res.json();
   showToast(data.msg);
   if (data.ok) setTimeout(() => initStamp(), 600);
